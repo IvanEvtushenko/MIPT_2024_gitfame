@@ -45,6 +45,7 @@ var rootCmd = &cobra.Command{
 		whiteListFilesTemplates := make(map[string]struct{}, 0)
 		blackListFilesTemplates := make(map[string]struct{}, 0)
 
+		fmt.Fprintln(os.Stderr, "Loading flags and languages...")
 		if repository != "" {
 			root = repository
 		}
@@ -55,7 +56,8 @@ var rootCmd = &cobra.Command{
 			}
 		}
 		if languages != "" {
-			langMapping, err := loadLanguages(home)
+			var langMapping []LanguageInfo
+			langMapping, err = loadLanguages(home)
 			if err != nil {
 				fmt.Fprintf(os.Stderr, "Error loading language configuration: %v\n", err)
 				os.Exit(1)
@@ -87,14 +89,17 @@ var rootCmd = &cobra.Command{
 			}
 		}
 
+		fmt.Fprintln(os.Stderr, "Getting list of files...")
 		files, err := getGitFiles(repository, revision)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "Error getting file list: %v\n", err)
 			os.Exit(1)
 		}
 
+		fmt.Fprintln(os.Stderr, "Filtering files...")
 		filteredFiles := filterFiles(files, whiteListExts, whiteListFilesTemplates, blackListFilesTemplates)
 
+		fmt.Fprintln(os.Stderr, "Processing files with git blame...")
 		globalStats := make(statsMap)
 		superMagickMap := make(map[pair]string)
 		commitNormalForm := exec.Command("git", "rev-parse", revision+"^{commit}")
@@ -111,6 +116,7 @@ var rootCmd = &cobra.Command{
 			mergeStats(globalStats, fileStats)
 		}
 
+		fmt.Fprintln(os.Stderr, "Sorting results...")
 		var finalResults []*AuthorStats
 		for _, s := range globalStats {
 			finalResults = append(finalResults, s)

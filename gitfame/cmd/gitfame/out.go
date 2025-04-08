@@ -17,15 +17,23 @@ func out(finalResults []*AuthorStats) {
 		w := csv.NewWriter(os.Stdout)
 		defer w.Flush()
 
-		w.Write([]string{"Name", "Lines", "Commits", "Files"})
+		err := w.Write([]string{"Name", "Lines", "Commits", "Files"})
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Err: %v\n", err.Error())
+			os.Exit(1)
+		}
 
 		for _, s := range finalResults {
-			w.Write([]string{
+			err = w.Write([]string{
 				s.name,
 				strconv.Itoa(s.lines),
 				strconv.Itoa(s.commits),
 				strconv.Itoa(s.files),
 			})
+			if err != nil {
+				fmt.Fprintf(os.Stderr, "Err: %v\n", err.Error())
+				os.Exit(1)
+			}
 		}
 
 	case "json":
