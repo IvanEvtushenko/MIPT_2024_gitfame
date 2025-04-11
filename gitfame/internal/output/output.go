@@ -1,6 +1,4 @@
-//go:build !solution
-
-package main
+package output
 
 import (
 	"encoding/csv"
@@ -9,9 +7,12 @@ import (
 	"os"
 	"strconv"
 	"text/tabwriter"
+
+	"gitlab.com/slon/shad-go/gitfame/internal/parsFiles"
 )
 
-func out(finalResults []*AuthorStats) {
+// Outputs repository statistics in the specified format; returns an error in case of failure
+func Output(finalResults []*parsFiles.AuthorStats, format string) error {
 	switch format {
 	case "csv":
 		w := csv.NewWriter(os.Stdout)
@@ -25,10 +26,10 @@ func out(finalResults []*AuthorStats) {
 
 		for _, s := range finalResults {
 			err = w.Write([]string{
-				s.name,
-				strconv.Itoa(s.lines),
-				strconv.Itoa(s.commits),
-				strconv.Itoa(s.files),
+				s.Name,
+				strconv.Itoa(s.Lines),
+				strconv.Itoa(s.Commits),
+				strconv.Itoa(s.Files),
 			})
 			if err != nil {
 				fmt.Fprintf(os.Stderr, "Err: %v\n", err.Error())
@@ -38,30 +39,14 @@ func out(finalResults []*AuthorStats) {
 
 	case "json":
 		enc := json.NewEncoder(os.Stdout)
-		//enc.SetIndent("", "  ")
-		var output []map[string]interface{}
-		for _, s := range finalResults {
-			output = append(output, map[string]interface{}{
-				"name":    s.name,
-				"lines":   s.lines,
-				"commits": s.commits,
-				"files":   s.files,
-			})
-		}
-		if err := enc.Encode(output); err != nil {
+		if err := enc.Encode(finalResults); err != nil {
 			fmt.Fprintf(os.Stderr, "Error encoding JSON: %v\n", err)
 			os.Exit(1)
 		}
 
 	case "json-lines":
 		for _, s := range finalResults {
-			entry := map[string]interface{}{
-				"name":    s.name,
-				"lines":   s.lines,
-				"commits": s.commits,
-				"files":   s.files,
-			}
-			line, err := json.Marshal(entry)
+			line, err := json.Marshal(s)
 			if err != nil {
 				fmt.Fprintf(os.Stderr, "Error encoding JSON-lines: %v\n", err)
 				os.Exit(1)
@@ -73,7 +58,7 @@ func out(finalResults []*AuthorStats) {
 		tw := tabwriter.NewWriter(os.Stdout, 0, 0, 1, ' ', 0)
 		fmt.Fprintln(tw, "Name\tLines\tCommits\tFiles")
 		for _, s := range finalResults {
-			fmt.Fprintf(tw, "%s\t%d\t%d\t%d\n", s.name, s.lines, s.commits, s.files)
+			fmt.Fprintf(tw, "%s\t%d\t%d\t%d\n", s.Name, s.Lines, s.Commits, s.Files)
 		}
 		tw.Flush()
 
@@ -82,4 +67,6 @@ func out(finalResults []*AuthorStats) {
 		fmt.Fprintf(os.Stderr, "%v\n", err)
 		os.Exit(1)
 	}
+
+	return nil
 }
