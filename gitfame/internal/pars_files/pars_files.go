@@ -1,4 +1,4 @@
-package parsFiles
+package pars_files
 
 import (
 	"fmt"
@@ -206,7 +206,7 @@ func sortStats(stats []*AuthorStats, orderBy string) error {
 				return a.Files > b.Files
 			}
 		default:
-			err = fmt.Errorf("Unknown sort order '%s'", orderBy)
+			err = fmt.Errorf("unknown sort order '%s'", orderBy)
 			fmt.Fprintf(os.Stderr, "%v\n", err)
 		}
 		return a.Name < b.Name

@@ -8,11 +8,11 @@ import (
 	"strconv"
 	"text/tabwriter"
 
-	"gitlab.com/slon/shad-go/gitfame/internal/parsFiles"
+	"gitlab.com/slon/shad-go/gitfame/internal/pars_files"
 )
 
 // Outputs repository statistics in the specified format; returns an error in case of failure
-func Output(finalResults []*parsFiles.AuthorStats, format string) error {
+func Output(finalResults []*pars_files.AuthorStats, format string) error {
 	switch format {
 	case "csv":
 		w := csv.NewWriter(os.Stdout)

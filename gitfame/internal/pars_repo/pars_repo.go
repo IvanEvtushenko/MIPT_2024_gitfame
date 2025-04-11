@@ -1,4 +1,4 @@
-package parsRepo
+package pars_repo
 
 import (
 	"encoding/json"
@@ -75,8 +75,8 @@ func GetGitFiles(repo, revision string) ([]string, error) {
 	cmd.Dir = repo
 	output, err := cmd.Output()
 	if err != nil {
-		return nil, err
 		fmt.Fprintf(os.Stderr, "Error getting file list: %v\n", err)
+		return nil, err
 	}
 
 	lines := strings.Split(string(output), "\n")

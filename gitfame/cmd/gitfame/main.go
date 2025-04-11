@@ -14,8 +14,8 @@ import (
 	"strings"
 
 	"gitlab.com/slon/shad-go/gitfame/internal/output"
-	"gitlab.com/slon/shad-go/gitfame/internal/parsFiles"
-	"gitlab.com/slon/shad-go/gitfame/internal/parsRepo"
+	"gitlab.com/slon/shad-go/gitfame/internal/pars_files"
+	"gitlab.com/slon/shad-go/gitfame/internal/pars_repo"
 )
 
 var (
@@ -45,7 +45,7 @@ var rootCmd = &cobra.Command{
 	RunE: func(cmd *cobra.Command, args []string) error {
 		_, curDir, _, _ := runtime.Caller(0)
 		home := filepath.Join(filepath.Dir(curDir), "..", "..", "..")
-		whiteListExts := make(map[string]struct{}, 0)
+		var whiteListExts map[string]struct{}
 		whiteListFilesTemplates := make(map[string]struct{}, 0)
 		blackListFilesTemplates := make(map[string]struct{}, 0)
 
@@ -63,7 +63,7 @@ var rootCmd = &cobra.Command{
 			}
 		}
 
-		whiteListExts, err = parsRepo.Parse(home, languages)
+		whiteListExts, err = pars_repo.Parse(home, languages)
 		if err != nil {
 			return err
 		}
@@ -90,21 +90,21 @@ var rootCmd = &cobra.Command{
 		}
 
 		fmt.Fprintln(os.Stderr, "Getting list of files...")
-		files, err := parsRepo.GetGitFiles(repository, revision)
+		files, err := pars_repo.GetGitFiles(repository, revision)
 		if err != nil {
 			return err
 		}
 
 		fmt.Fprintln(os.Stderr, "Filtering files...")
 		var filteredFiles []string
-		filteredFiles, err = parsRepo.FilterFiles(files, whiteListExts, whiteListFilesTemplates, blackListFilesTemplates)
+		filteredFiles, err = pars_repo.FilterFiles(files, whiteListExts, whiteListFilesTemplates, blackListFilesTemplates)
 		if err != nil {
 			return err
 		}
 
 		fmt.Fprintln(os.Stderr, "Processing files with git blame...")
-		var finalResults []*parsFiles.AuthorStats
-		finalResults, err = parsFiles.Parse(filteredFiles, root, revision, useCommitter, orderBy)
+		var finalResults []*pars_files.AuthorStats
+		finalResults, err = pars_files.Parse(filteredFiles, root, revision, useCommitter, orderBy)
 		if err != nil {
 			return err
 		}
