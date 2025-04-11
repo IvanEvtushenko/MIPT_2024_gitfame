@@ -1,4 +1,4 @@
-package pars_files
+package filesparser
 
 import (
 	"fmt"

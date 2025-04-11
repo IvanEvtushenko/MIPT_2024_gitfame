@@ -103,8 +103,8 @@ var rootCmd = &cobra.Command{
 		}
 
 		fmt.Fprintln(os.Stderr, "Processing files with git blame...")
-		var finalResults []*pars_files.AuthorStats
-		finalResults, err = pars_files.Parse(filteredFiles, root, revision, useCommitter, orderBy)
+		var finalResults []*filesparser.AuthorStats
+		finalResults, err = filesparser.Parse(filteredFiles, root, revision, useCommitter, orderBy)
 		if err != nil {
 			return err
 		}
