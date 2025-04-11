@@ -1,4 +1,4 @@
-package pars_repo
+package repositoryparser
 
 import (
 	"encoding/json"
