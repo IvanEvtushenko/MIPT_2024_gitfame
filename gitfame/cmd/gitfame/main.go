@@ -13,9 +13,9 @@ import (
 	"runtime"
 	"strings"
 
+	"gitlab.com/slon/shad-go/gitfame/internal/filesparser"
 	"gitlab.com/slon/shad-go/gitfame/internal/output"
-	"gitlab.com/slon/shad-go/gitfame/internal/pars_files"
-	"gitlab.com/slon/shad-go/gitfame/internal/pars_repo"
+	"gitlab.com/slon/shad-go/gitfame/internal/repositoryparser"
 )
 
 var (
@@ -63,7 +63,7 @@ var rootCmd = &cobra.Command{
 			}
 		}
 
-		whiteListExts, err = pars_repo.Parse(home, languages)
+		whiteListExts, err = repositoryparser.Parse(home, languages)
 		if err != nil {
 			return err
 		}
@@ -90,14 +90,14 @@ var rootCmd = &cobra.Command{
 		}
 
 		fmt.Fprintln(os.Stderr, "Getting list of files...")
-		files, err := pars_repo.GetGitFiles(repository, revision)
+		files, err := repositoryparser.GetGitFiles(repository, revision)
 		if err != nil {
 			return err
 		}
 
 		fmt.Fprintln(os.Stderr, "Filtering files...")
 		var filteredFiles []string
-		filteredFiles, err = pars_repo.FilterFiles(files, whiteListExts, whiteListFilesTemplates, blackListFilesTemplates)
+		filteredFiles, err = repositoryparser.FilterFiles(files, whiteListExts, whiteListFilesTemplates, blackListFilesTemplates)
 		if err != nil {
 			return err
 		}

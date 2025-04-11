@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"text/tabwriter"
 
-	"gitlab.com/slon/shad-go/gitfame/internal/pars_files"
+	"gitlab.com/slon/shad-go/gitfame/internal/filesparser"
 )
 
 // Outputs repository statistics in the specified format; returns an error in case of failure
