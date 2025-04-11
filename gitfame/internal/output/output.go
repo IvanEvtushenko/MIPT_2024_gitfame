@@ -12,7 +12,7 @@ import (
 )
 
 // Outputs repository statistics in the specified format; returns an error in case of failure
-func Output(finalResults []*pars_files.AuthorStats, format string) error {
+func Output(finalResults []*filesparser.AuthorStats, format string) error {
 	switch format {
 	case "csv":
 		w := csv.NewWriter(os.Stdout)
